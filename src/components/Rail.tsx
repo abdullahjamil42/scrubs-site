@@ -72,12 +72,15 @@ export default function Rail() {
       const t = track.current!;
       const dist = () => t.scrollWidth - innerWidth;
       // Phones swipe the track natively (CSS scroll-snap); desktops get the pinned horizontal scroll
+      // The sideways move takes twice its own distance in scroll (at least a screen and a half), then holds
+      // on the last card for a moment before the section scrolls away.
       if (!isPhone())
-        gsap.to(t, {
-          x: () => -dist(),
-          ease: "none",
-          scrollTrigger: { trigger: root.current, start: "top top", end: () => `+=${dist()}`, pin: true, scrub: lag(0.6), invalidateOnRefresh: true },
-        });
+        gsap
+          .timeline({
+            scrollTrigger: { trigger: root.current, start: "top top", end: () => `+=${Math.max(dist() * 2, innerHeight * 1.5) * 1.15}`, pin: true, scrub: lag(0.8), invalidateOnRefresh: true },
+          })
+          .to(t, { x: () => -dist(), ease: "none", duration: 1 })
+          .to({}, { duration: 0.15 });
       gsap.from(".pcard", { y: 120, rotation: (i) => (i % 2 ? 6 : -6), opacity: 0, stagger: 0.1, duration: 1, ease: "expo.out", scrollTrigger: { trigger: root.current, start: "top 70%" } });
     }, root);
     return () => ctx.revert();

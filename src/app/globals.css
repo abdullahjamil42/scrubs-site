@@ -233,7 +233,7 @@ html, body { overflow-x: clip; }
 /* Product rail */
 .rail { position: relative; height: 100vh; height: 100svh; overflow: hidden; background: var(--ink); }
 .rail-track { display: flex; align-items: center; gap: 32px; height: 100%; padding: 96px var(--pad) 48px; width: max-content; }
-.rail-head { display: none; }
+.rail > .rail-head { display: none; } /* phones only; beats .rail-intro { display: flex } below */
 .rail-intro, .rail-end { width: min(36vw, 520px); display: flex; flex-direction: column; gap: 16px; flex: none; }
 .rail-h { font-size: clamp(64px, 9vw, 160px); }
 .rail-end .display { font-size: clamp(40px, 5vw, 80px); }
@@ -306,7 +306,7 @@ html, body { overflow-x: clip; }
   .rail-track { width: auto; height: auto; padding: 0 var(--pad); gap: 16px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding: 0 var(--pad); scrollbar-width: none; -webkit-overflow-scrolling: touch; align-items: stretch; }
   .rail-track::-webkit-scrollbar { display: none; }
   .rail-track > .rail-intro { display: none; }
-  .rail-head { display: flex; width: auto; padding: 0 var(--pad) 24px; }
+  .rail > .rail-head { display: flex; width: auto; padding: 0 var(--pad) 24px; }
   .rail-end { width: 70vw; justify-content: center; scroll-snap-align: end; }
   .rail-h { font-size: 13vw; }
   .rail-end .display { font-size: 10vw; }
