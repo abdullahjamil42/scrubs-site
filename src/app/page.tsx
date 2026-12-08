@@ -1,12 +1,15 @@
 import fs from "node:fs";
 import path from "node:path";
-import HeroScrub from "@/components/HeroScrub";
+import Hero from "@/components/Hero";
+import ColourLab from "@/components/ColourLab";
+import Marquee from "@/components/Marquee";
+import Rail from "@/components/Rail";
 import HeroFilm from "@/components/HeroFilm";
-import Catalogue from "@/components/Catalogue";
+import { Ward, BigFoot, Cursor } from "@/components/Extras";
 import SmoothScroll from "@/components/SmoothScroll";
-import { BRAND, COLOURS, SIZES, WHATSAPP } from "@/data";
+import { BRAND, SIZES } from "@/data";
 
-// Use the scroll film when frames exist (scripts/frames.sh), otherwise the drawn version
+// Real footage, when added with scripts/frames.sh, plays as a scroll film after the hero
 function filmManifest() {
   try {
     return JSON.parse(fs.readFileSync(path.join(process.cwd(), "public/film/manifest.json"), "utf8")) as { desktop: number; mobile: number };
@@ -19,93 +22,51 @@ export default function Home() {
   const film = filmManifest();
   return (
     <>
-      <header className="nav">
-        <a className="logo" href="#">
+      <div className="grain" aria-hidden="true" />
+      <header className="nav2">
+        <a className="logo display" href="#">
           {BRAND}
         </a>
         <nav aria-label="Main">
-          <a href="#shop">Shop</a>
+          <a href="#range">Shop</a>
           <a href="#colours">Colours</a>
           <a href="#sizes">Sizes</a>
-          <a href="#bulk">Bulk orders</a>
+          <a href="#ward">Wards</a>
         </nav>
-        <a className="btn primary sm" href="#shop">
-          Cart · 0
+        <a className="btn bag" href="#range">
+          Bag <span className="mono">0</span>
         </a>
       </header>
 
       <main>
-        {film ? <HeroFilm manifest={film} /> : <HeroScrub />}
+        <Hero />
+        {film && <HeroFilm manifest={film} />}
+        <ColourLab />
+        <Marquee />
+        <Rail />
 
-        <section id="shop" className="section">
-          <div className="head" data-reveal>
-            <h2>Shop the range</h2>
-            <p className="muted">Pick a colour on any piece to see it</p>
+        <section id="sizes" className="sizes2">
+          <div data-reveal>
+            <span className="mono lime-t">Size guide</span>
+            <h2 className="display">Find your fit</h2>
+            <p className="muted">Measure around the fullest part of your chest and your natural waist. Between sizes? Go up one.</p>
           </div>
-          <Catalogue />
-        </section>
-
-        <section id="colours" className="section">
-          <div className="head" data-reveal>
-            <h2>Five colours, one fit</h2>
-            <p className="muted">Tops and trousers in the same colour match across a set</p>
-          </div>
-          <ul className="bolts" data-reveal>
-            {COLOURS.map((c) => (
-              <li key={c.name} style={{ background: c.hex }}>
-                <span>{c.name}</span>
-              </li>
+          <div className="size-grid" data-reveal>
+            {SIZES.map((s) => (
+              <div key={s.size} className="size-cell">
+                <span className="display size-s">{s.size}</span>
+                <span className="mono muted">chest {s.chest}</span>
+                <span className="mono muted">waist {s.waist}</span>
+              </div>
             ))}
-          </ul>
+          </div>
         </section>
 
-        <section id="sizes" className="section split">
-          <div className="head" data-reveal>
-            <h2>Find your size</h2>
-            <p className="muted">
-              Measure around the fullest part of your chest and your natural waist. Between sizes, pick the larger one.
-            </p>
-          </div>
-          <table className="sizes mono" data-reveal>
-            <thead>
-              <tr>
-                <th>Size</th>
-                <th>Chest, cm</th>
-                <th>Waist, cm</th>
-              </tr>
-            </thead>
-            <tbody>
-              {SIZES.map((s) => (
-                <tr key={s.size}>
-                  <td>{s.size}</td>
-                  <td>{s.chest}</td>
-                  <td>{s.waist}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
-
-        <section id="bulk" className="section bulk" data-reveal>
-          <div>
-            <h2>Ordering for a ward or clinic?</h2>
-            <p className="muted">
-              Matching sets for your whole team, with names or your hospital logo embroidered on the chest.
-            </p>
-          </div>
-          <a className="btn primary" href={WHATSAPP} target="_blank" rel="noopener noreferrer">
-            Ask for a quote on WhatsApp
-          </a>
-        </section>
+        <Ward />
       </main>
 
-      <footer className="foot">
-        <span>{BRAND}</span>
-        <span className="muted">Cash on delivery across Pakistan</span>
-        <a href={WHATSAPP} target="_blank" rel="noopener noreferrer">
-          WhatsApp
-        </a>
-      </footer>
+      <BigFoot />
+      <Cursor />
       <SmoothScroll />
     </>
   );

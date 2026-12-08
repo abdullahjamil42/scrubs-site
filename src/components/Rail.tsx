@@ -1,0 +1,98 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { COLOURS, PRODUCTS, pkr, type Product } from "@/data";
+import { FabricGarment } from "./FabricGarment";
+
+gsap.registerPlugin(ScrollTrigger);
+
+function Card({ p, n }: { p: Product; n: number }) {
+  const [c, setC] = useState(0);
+  const ref = useRef<HTMLElement>(null);
+  const col = COLOURS[c];
+
+  // Tilt toward the pointer
+  const onMove = (e: React.PointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    const r = ref.current!.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    gsap.to(ref.current, { rotateY: x * 10, rotateX: -y * 10, duration: 0.4, ease: "power3.out" });
+  };
+  const onLeave = () => gsap.to(ref.current, { rotateY: 0, rotateX: 0, duration: 0.6, ease: "power3.out" });
+
+  return (
+    <article ref={ref} className="pcard" onPointerMove={onMove} onPointerLeave={onLeave} style={{ ["--c" as string]: col.hex }}>
+      <div className="pcard-glow" />
+      <span className="pcard-n mono">{String(n).padStart(2, "0")}</span>
+      <div className="pcard-art">
+        {p.kind === "set" ? (
+          <div className="pcard-set">
+            <FabricGarment kind="top" colour={col.hex} id={`${p.id}-t-${c}`} className="pcard-svg" />
+            <FabricGarment kind="trousers" colour={col.hex} id={`${p.id}-b-${c}`} className="pcard-svg" />
+          </div>
+        ) : (
+          <FabricGarment kind={p.kind === "top" ? "top" : p.kind === "jogger" ? "jogger" : "trousers"} colour={col.hex} id={`${p.id}-${c}`} className="pcard-svg" title={`${p.name} in ${col.name}`} />
+        )}
+      </div>
+      <div className="pcard-body">
+        <div className="pcard-row">
+          <h3 className="display">{p.name}</h3>
+          <span className="mono pcard-price">{pkr(p.price)}</span>
+        </div>
+        <p className="pcard-note">{p.note}</p>
+        <div className="pcard-row">
+          <div className="picker" role="radiogroup" aria-label={`${p.name} colour`}>
+            {COLOURS.map((k, i) => (
+              <button key={k.name} role="radio" aria-checked={i === c} aria-label={k.name} title={k.name} className={`chip ${i === c ? "on" : ""}`} style={{ background: k.hex }} onClick={() => setC(i)} />
+            ))}
+          </div>
+          <button className="btn lime sm magnetic">Add to bag</button>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export default function Rail() {
+  const root = useRef<HTMLElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const ctx = gsap.context(() => {
+      const t = track.current!;
+      const dist = () => t.scrollWidth - innerWidth;
+      gsap.to(t, {
+        x: () => -dist(),
+        ease: "none",
+        scrollTrigger: { trigger: root.current, start: "top top", end: () => `+=${dist()}`, pin: true, scrub: 0.6, invalidateOnRefresh: true },
+      });
+      gsap.from(".pcard", { y: 120, rotation: (i) => (i % 2 ? 6 : -6), opacity: 0, stagger: 0.1, duration: 1, ease: "expo.out", scrollTrigger: { trigger: root.current, start: "top 70%" } });
+    }, root);
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <section ref={root} id="range" className="rail">
+      <div ref={track} className="rail-track">
+        <div className="rail-intro">
+          <span className="mono lime-t">The drop · 4 pieces</span>
+          <h2 className="display rail-h">The range</h2>
+          <p className="muted">Tap a colour on any piece. Keep scrolling →</p>
+        </div>
+        {PRODUCTS.map((p, i) => (
+          <Card key={p.id} p={p} n={i + 1} />
+        ))}
+        <div className="rail-end">
+          <h2 className="display">Not sure on size?</h2>
+          <a className="btn ghost magnetic" href="#sizes">
+            Size guide
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
