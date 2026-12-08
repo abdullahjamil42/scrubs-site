@@ -5,7 +5,6 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { BRAND, WHATSAPP } from "@/data";
 
-import { lag } from "@/lib/motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -21,11 +20,12 @@ export function Ward() {
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ scrollTrigger: { trigger: root.current, start: "top 75%", end: "center center", scrub: lag(0.6) } });
-      tl.from(".w-line", { yPercent: 100, stagger: 0.15 }).from(
+      // a longer scroll range and a softer scrub than elsewhere, so the words and stickers settle slowly
+      const tl = gsap.timeline({ scrollTrigger: { trigger: root.current, start: "top 90%", end: "center 30%", scrub: 1.2 } });
+      tl.from(".w-line", { yPercent: 100, stagger: 0.2, ease: "power2.out" }).from(
         ".w-sticker",
-        { y: 200, x: (i) => (i % 2 ? 120 : -120), rotation: (i) => (i % 2 ? 40 : -40), opacity: 0, stagger: 0.1 },
-        0.2
+        { y: 200, x: (i) => (i % 2 ? 120 : -120), rotation: (i) => (i % 2 ? 40 : -40), opacity: 0, stagger: 0.15, ease: "power2.out" },
+        0.3
       );
     }, root);
     return () => ctx.revert();
