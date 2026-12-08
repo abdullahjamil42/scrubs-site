@@ -5,6 +5,8 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { BRAND, FILM_STEPS } from "@/data";
 
+import { lag, pinLen } from "@/lib/motion";
+
 gsap.registerPlugin(ScrollTrigger);
 
 type Manifest = { desktop: number; mobile: number };
@@ -58,9 +60,9 @@ export default function HeroFilm({ manifest }: { manifest: Manifest }) {
     const st = ScrollTrigger.create({
       trigger: root.current,
       start: "top top",
-      end: "+=400%",
+      end: pinLen(400),
       pin: true,
-      scrub: 0.5,
+      scrub: lag(0.5),
       onUpdate: (self) => {
         const p = self.progress;
         state.frame = p * (count - 1);

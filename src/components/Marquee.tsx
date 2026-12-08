@@ -4,6 +4,8 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
+import { lag } from "@/lib/motion";
+
 gsap.registerPlugin(ScrollTrigger);
 
 const A = ["Bound V-neck", "Three pockets", "Unisex fit", "XS to 3XL", "Breathable"];
@@ -31,7 +33,7 @@ export default function Marquee() {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const ctx = gsap.context(() => {
       const skew = gsap.quickTo(".mq-row", "skewX", { duration: 0.4, ease: "power3.out" });
-      gsap.fromTo(".mq-a", { xPercent: 0 }, { xPercent: -33, ease: "none", scrollTrigger: { trigger: root.current, start: "top bottom", end: "bottom top", scrub: 0.4 } });
+      gsap.fromTo(".mq-a", { xPercent: 0 }, { xPercent: -33, ease: "none", scrollTrigger: { trigger: root.current, start: "top bottom", end: "bottom top", scrub: lag(0.4) } });
       gsap.fromTo(
         ".mq-b",
         { xPercent: -33 },
@@ -42,7 +44,7 @@ export default function Marquee() {
             trigger: root.current,
             start: "top bottom",
             end: "bottom top",
-            scrub: 0.4,
+            scrub: lag(0.4),
             onUpdate: (self) => skew(gsap.utils.clamp(-12, 12, self.getVelocity() / -250)),
           },
         }

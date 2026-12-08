@@ -6,6 +6,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { COLOURS, PRODUCTS, pkr, type Product } from "@/data";
 import { FabricGarment } from "./FabricGarment";
 
+import { lag, isPhone } from "@/lib/motion";
+
 gsap.registerPlugin(ScrollTrigger);
 
 function Card({ p, n }: { p: Product; n: number }) {
@@ -72,7 +74,7 @@ export default function Rail() {
       gsap.to(t, {
         x: () => -dist(),
         ease: "none",
-        scrollTrigger: { trigger: root.current, start: "top top", end: () => `+=${dist()}`, pin: true, scrub: 0.6, invalidateOnRefresh: true },
+        scrollTrigger: { trigger: root.current, start: "top top", end: () => `+=${dist() * (isPhone() ? 0.6 : 1)}`, pin: true, scrub: lag(0.6), anticipatePin: 1, invalidateOnRefresh: true },
       });
       gsap.from(".pcard", { y: 120, rotation: (i) => (i % 2 ? 6 : -6), opacity: 0, stagger: 0.1, duration: 1, ease: "expo.out", scrollTrigger: { trigger: root.current, start: "top 70%" } });
     }, root);

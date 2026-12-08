@@ -6,6 +6,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { FabricBg } from "./Fabric";
 import { COLOURS } from "@/data";
 
+import { lag } from "@/lib/motion";
+
 gsap.registerPlugin(ScrollTrigger);
 
 const LINES = ["Scrubs for", "the 3am", "round"];
@@ -46,7 +48,7 @@ export default function Hero() {
       addEventListener("pointermove", onMove);
 
       // Scroll out: lines split apart, garment pushes towards the camera, everything dims into the next scene
-      const tl = gsap.timeline({ scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: 0.6 } });
+      const tl = gsap.timeline({ scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: lag(0.6) } });
       tl.to(".hl-0", { xPercent: -40 }, 0)
         .to(".hl-1", { xPercent: 30 }, 0)
         .to(".hl-2", { xPercent: -20 }, 0)
@@ -55,27 +57,30 @@ export default function Hero() {
         .to(".h-dim", { opacity: 1 }, 0)
         .to(".sticker", { rotation: 200 }, 0);
 
-      // Flight: the hero top travels down into the colour section and becomes its first garment.
-      // Positions are measured from layout, so it lands on the .cl-g it hands over to.
+      // Focus and lock: the garment layer is position: fixed. The first part of the scroll pulls the
+      // top to the centre (where the colour section's garment sits once pinned); after that it stays
+      // put while the hero leaves and the colour section's background is revealed behind it.
       const fly = document.querySelector<HTMLElement>(".h-fly")!;
       const img = document.querySelector<HTMLImageElement>(".h-garment")!;
       const target = document.querySelector<HTMLElement>(".cl-g")!;
       const lab = document.querySelector<HTMLElement>(".lab")!;
       // rendered size of an object-fit: contain image inside a box
       const fit = (w: number, h: number) => Math.min(w / (img.naturalWidth || 1200), h / (img.naturalHeight || 1285));
-      const docRect = (el: HTMLElement) => {
-        const r = el.getBoundingClientRect();
-        return { x: r.left + r.width / 2, y: r.top + scrollY + r.height / 2, w: r.width, h: r.height };
-      };
       const geo = () => {
         gsap.set(fly, { clearProps: "transform" });
-        const a = docRect(fly);
-        // .cl-g may carry transforms from the lab timeline; use its untransformed box
-        const t = docRect(target.parentElement!);
-        const tw = target.offsetWidth, th = target.offsetHeight;
-        return { dx: t.x - a.x, dy: t.y - a.y, s: fit(tw, th) / fit(a.w, a.h) };
+        const r = fly.getBoundingClientRect();
+        const px = Number(gsap.getProperty(g, "x")) || 0, py = Number(gsap.getProperty(g, "y")) || 0;
+        const ax = r.left - px + r.width / 2, ay = r.top - py + r.height / 2;
+        // where the lab garment sits in the viewport once the lab reaches the top: its offset inside the lab
+        const stage = target.parentElement!.getBoundingClientRect(), lr = lab.getBoundingClientRect();
+        const tx = stage.left + stage.width / 2, ty = stage.top - lr.top + stage.height / 2;
+        return { dx: tx - ax, dy: ty - ay, s: fit(target.offsetWidth, target.offsetHeight) / fit(r.width, r.height) };
       };
       let g0 = geo();
+      const caught = (on: boolean) => {
+        lab.classList.toggle("caught", on);
+        fly.style.visibility = on ? "hidden" : "";
+      };
       const flyTl = gsap.timeline({
         scrollTrigger: {
           trigger: root.current,
@@ -88,27 +93,23 @@ export default function Hero() {
             g0 = geo();
           },
           onUpdate: (st) => {
-            damp = 1 - st.progress;
+            damp = Math.max(0, 1 - st.progress * 4);
             if (st.progress > 0.02) {
               qx(0);
               qy(0);
             }
           },
-          // handoff: at the lab's pin the real lab garment takes over
-          onLeave: () => {
-            lab.classList.add("caught");
-            fly.style.visibility = "hidden";
-          },
-          onEnterBack: () => {
-            lab.classList.remove("caught");
-            fly.style.visibility = "";
-          },
+          // handoff: at the lab's pin its own garment takes over, in the same spot
+          onLeave: () => caught(true),
+          onEnterBack: () => caught(false),
         },
       });
       flyTl
-        .to(fly, { x: () => g0.dx, y: () => g0.dy, scale: () => g0.s, ease: "power2.inOut", duration: 1 }, 0)
-        .to(fly, { rotation: -9, duration: 0.5, ease: "sine.inOut" }, 0)
-        .to(fly, { rotation: 0, duration: 0.5, ease: "sine.inOut" }, 0.5);
+        .to(fly, { x: () => g0.dx, y: () => g0.dy, scale: () => g0.s, ease: "power3.inOut", duration: 0.3 }, 0)
+        .to(fly, { rotation: -6, duration: 0.15, ease: "sine.inOut" }, 0)
+        .to(fly, { rotation: 0, duration: 0.15, ease: "sine.inOut" }, 0.15)
+        .to({}, { duration: 0.7 }); // locked
+      if (flyTl.scrollTrigger!.progress === 1) caught(true);
       if (scrollY > 0) ScrollTrigger.refresh();
 
       return () => removeEventListener("pointermove", onMove);

@@ -190,7 +190,7 @@ html { background: var(--ink); }
 .h-bg { position: absolute; inset: 0; transform-origin: 70% 40%; }
 .h-vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at 70% 40%, transparent 20%, rgba(11, 12, 12, 0.75) 80%), linear-gradient(180deg, rgba(11, 12, 12, 0.5), transparent 30%, transparent 55%, rgba(11, 12, 12, 0.9)); }
 .h-dim { position: absolute; inset: 0; background: var(--ink); opacity: 0; }
-.h-garment-wrap { position: absolute; right: 6vw; top: 14vh; width: min(42vw, 640px); height: 76vh; z-index: 1; }
+.h-garment-wrap { position: fixed; right: 6vw; top: 14vh; width: min(42vw, 640px); height: 76vh; z-index: 1; }
 .h-fly { width: 100%; height: 100%; will-change: transform; }
 .h-garment { width: 100%; height: 100%; }
 .h-headline { position: absolute; left: var(--pad); top: 18vh; z-index: 2; display: flex; flex-direction: column; font-family: var(--display), sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: -0.05em; line-height: 0.84; font-size: clamp(52px, 8.6vw, 156px); color: #fff; max-width: none; }

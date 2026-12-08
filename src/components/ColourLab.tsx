@@ -6,6 +6,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { FabricBg } from "./Fabric";
 import { COLOURS } from "@/data";
 
+import { lag, pinLen } from "@/lib/motion";
+
 gsap.registerPlugin(ScrollTrigger);
 
 const MOOD = ["Night shift classic", "Calm on the ward", "Main character energy", "Loud, in a good way", "Goes with everything"];
@@ -22,9 +24,18 @@ export default function ColourLab() {
       gsap.set(".cl-word:not(:first-child)", { clipPath: "inset(100% 0 0 0)" });
       gsap.set(".cl-mood:not(:first-child)", { opacity: 0, y: 16 });
 
+      // Entry: the background layers hold still in the viewport while the section rises,
+      // so it reads as the backdrop changing behind the locked garment rather than a new section sliding in
+      gsap.fromTo(
+        [".cl-bg", ".cl-shade", ".cl-words"],
+        { y: () => -root.current!.offsetHeight },
+        { y: 0, ease: "none", scrollTrigger: { trigger: root.current, start: "top bottom", end: "top top", scrub: true, invalidateOnRefresh: true } }
+      );
+      gsap.from(".cl-bg", { opacity: 0, ease: "none", scrollTrigger: { trigger: root.current, start: "top bottom", end: "top 30%", scrub: true } });
+
       const tl = gsap.timeline({
         defaults: { ease: "power2.inOut" },
-        scrollTrigger: { trigger: root.current, start: "top top", end: `+=${n * 90}%`, pin: true, scrub: 0.7 },
+        scrollTrigger: { trigger: root.current, start: "top top", end: pinLen(n * 90), pin: true, scrub: lag(0.7), anticipatePin: 1 },
       });
       for (let i = 1; i < n; i++) {
         const at = i - 1 + 0.3;
