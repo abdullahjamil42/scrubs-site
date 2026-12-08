@@ -339,9 +339,17 @@ html, body { overflow-x: clip; }
 img.photo { display: block; object-fit: contain; filter: drop-shadow(0 40px 60px rgba(0,0,0,.55)) drop-shadow(0 8px 16px rgba(0,0,0,.35)); user-select: none; -webkit-user-drag: none; }
 .credit { font-size: 11px; opacity: .45; }
 
-/* Flight handoff: the lab's first garment stays hidden until the hero garment lands on it */
-.lab .cl-g:first-child { visibility: hidden; }
-.lab.caught .cl-g:first-child { visibility: visible; }
-@media (prefers-reduced-motion: reduce) { .lab .cl-g:first-child { visibility: visible; } }
+/* One garment: the hero's fixed garment holds all five colours, stacked */
+.h-exit, .h-garment { width: 100%; height: 100%; }
+.h-garment { display: grid; }
+.h-col { grid-area: 1 / 1; width: 100%; height: 100%; min-height: 0; }
+.h-col:not(:first-child) { opacity: 0; }
+/* the colour section's own stage is only a measuring target, except with reduced motion */
+.cl-stage { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .cl-stage { visibility: visible; }
+  .cl-g:not(:first-child) { display: none; }
+  .h-garment-wrap { position: absolute; }
+}
 .show-phone { display: none; }
 @media (max-width: 767px) { .show-phone { display: inline; } .hide-phone { display: none; } }

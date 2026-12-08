@@ -67,10 +67,11 @@ export default function Hero() {
         .to(".sticker", { rotation: 200 }, 0);
 
       // Focus and lock: the garment layer is position: fixed. The first part of the scroll pulls the
-      // top to the centre (where the colour section's garment sits once pinned); after that it stays
-      // put while the hero leaves and the colour section's background is revealed behind it.
+      // top to the centre (the colour section's stage, measured from its layout); after that it stays
+      // put while the hero leaves and the colour section's background fades in behind it.
+      // There is no handoff to a second element, so nothing can flicker when the section pins.
       const fly = document.querySelector<HTMLElement>(".h-fly")!;
-      const img = document.querySelector<HTMLImageElement>(".h-garment")!;
+      const img = document.querySelector<HTMLImageElement>(".h-col")!;
       const target = document.querySelector<HTMLElement>(".cl-g")!;
       const lab = document.querySelector<HTMLElement>(".lab")!;
       // rendered size of an object-fit: contain image inside a box
@@ -86,10 +87,6 @@ export default function Hero() {
         return { dx: tx - ax, dy: ty - ay, s: fit(target.offsetWidth, target.offsetHeight) / fit(r.width, r.height) };
       };
       let g0 = geo();
-      const caught = (on: boolean) => {
-        lab.classList.toggle("caught", on);
-        fly.style.visibility = on ? "hidden" : "";
-      };
       const flyTl = gsap.timeline({
         scrollTrigger: {
           trigger: root.current,
@@ -108,9 +105,6 @@ export default function Hero() {
               qy(0);
             }
           },
-          // handoff: at the lab's pin its own garment takes over, in the same spot
-          onLeave: () => caught(true),
-          onEnterBack: () => caught(false),
         },
       });
       flyTl
@@ -118,7 +112,6 @@ export default function Hero() {
         .to(fly, { rotation: -6, duration: 0.15, ease: "sine.inOut" }, 0)
         .to(fly, { rotation: 0, duration: 0.15, ease: "sine.inOut" }, 0.15)
         .to({}, { duration: 0.7 }); // locked
-      if (flyTl.scrollTrigger!.progress === 1) caught(true);
       if (scrollY > 0) ScrollTrigger.refresh();
 
       return () => removeEventListener("pointermove", onMove);
@@ -137,10 +130,19 @@ export default function Hero() {
         <div className="h-dim" />
       </div>
 
+      {/* The one garment on the page: it flies into the colour section, takes every colour there,
+          then scrolls away with it. wrap = fixed + pointer parallax, exit = leaving with the colour
+          section, fly = flight to the centre, h-garment = load-in. */}
       <div className="h-garment-wrap">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <div className="h-fly">
-          <img src={COLOURS[0].img} alt="Navy V-neck scrub top" className="h-garment photo" fetchPriority="high" />
+        <div className="h-exit">
+          <div className="h-fly">
+            <div className="h-garment">
+              {COLOURS.map((c, i) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img key={c.name} src={c.img} alt={i === 0 ? "Navy V-neck scrub top" : ""} aria-hidden={i > 0 || undefined} className="h-col photo" fetchPriority={i === 0 ? "high" : "low"} />
+              ))}
+            </div>
+          </div>
         </div>
       </div>
 

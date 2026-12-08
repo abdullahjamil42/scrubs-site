@@ -35,7 +35,9 @@ export default function ColourLab() {
     if (reduce) return;
     const ctx = gsap.context(() => {
       const n = COLOURS.length;
-      gsap.set(".cl-g:not(:first-child)", { opacity: 0, scale: 0.92, rotation: 6 });
+      // the garment shown here is the hero's fixed one (it has one image per colour)
+      const cols = Array.from(document.querySelectorAll<HTMLElement>(".h-col"));
+      gsap.set(cols.slice(1), { opacity: 0, scale: 0.92, rotation: 6 });
       gsap.set(".cl-word:not(:first-child)", { clipPath: "inset(100% 0 0 0)" });
       gsap.set(".cl-mood:not(:first-child)", { opacity: 0, y: 16 });
 
@@ -53,13 +55,13 @@ export default function ColourLab() {
 
       const tl = gsap.timeline({
         defaults: { ease: "power2.inOut" },
-        scrollTrigger: { trigger: root.current, start: "top top", end: pinLen(n * 90), pin: true, scrub: lag(0.7), anticipatePin: 1 },
+        scrollTrigger: { trigger: root.current, start: "top top", end: pinLen(n * 90), pin: true, scrub: lag(0.7) },
       });
       for (let i = 1; i < n; i++) {
         const at = i - 1 + 0.3;
         tl.to(".cl-tint", { backgroundColor: COLOURS[i].hex, duration: 0.7 }, at)
-          .to(`.cl-g:nth-child(${i})`, { opacity: 0, scale: 1.08, rotation: -6, duration: 0.7 }, at)
-          .to(`.cl-g:nth-child(${i + 1})`, { opacity: 1, scale: 1, rotation: 0, duration: 0.7 }, at)
+          .to(cols[i - 1], { opacity: 0, scale: 1.08, rotation: -6, duration: 0.7 }, at)
+          .to(cols[i], { opacity: 1, scale: 1, rotation: 0, duration: 0.7 }, at)
           .to(`.cl-word:nth-child(${i})`, { clipPath: "inset(0 0 100% 0)", duration: 0.6 }, at)
           .to(`.cl-word:nth-child(${i + 1})`, { clipPath: "inset(0% 0 0 0)", duration: 0.6 }, at + 0.1)
           .to(`.cl-mood:nth-child(${i})`, { opacity: 0, y: -16, duration: 0.3 }, at)
@@ -67,6 +69,26 @@ export default function ColourLab() {
           .to(".cl-count-n", { innerText: i + 1, snap: { innerText: 1 }, duration: 0.01 }, at + 0.35);
       }
       tl.to({}, { duration: 0.4 });
+
+      // After the last colour the section scrolls away, and the fixed garment leaves with it at the same speed
+      const exit = document.querySelector<HTMLElement>(".h-exit")!;
+      gsap.fromTo(
+        exit,
+        { y: 0 },
+        {
+          y: () => -innerHeight,
+          ease: "none",
+          immediateRender: false,
+          scrollTrigger: {
+            start: () => tl.scrollTrigger!.end,
+            end: () => tl.scrollTrigger!.end + innerHeight,
+            scrub: true,
+            invalidateOnRefresh: true,
+            onLeave: () => gsap.set(exit, { autoAlpha: 0 }),
+            onEnterBack: () => gsap.set(exit, { autoAlpha: 1 }),
+          },
+        }
+      );
     }, root);
     return () => ctx.revert();
   }, []);
@@ -87,6 +109,7 @@ export default function ColourLab() {
         ))}
       </div>
 
+      {/* Layout target for the hero garment's flight; shows its own garment only with reduced motion */}
       <div className="cl-stage">
         {COLOURS.map((c) => (
           <div key={c.name} className="cl-g">

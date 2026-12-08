@@ -76,7 +76,7 @@ export default function Rail() {
         gsap.to(t, {
           x: () => -dist(),
           ease: "none",
-          scrollTrigger: { trigger: root.current, start: "top top", end: () => `+=${dist()}`, pin: true, scrub: lag(0.6), anticipatePin: 1, invalidateOnRefresh: true },
+          scrollTrigger: { trigger: root.current, start: "top top", end: () => `+=${dist()}`, pin: true, scrub: lag(0.6), invalidateOnRefresh: true },
         });
       gsap.from(".pcard", { y: 120, rotation: (i) => (i % 2 ? 6 : -6), opacity: 0, stagger: 0.1, duration: 1, ease: "expo.out", scrollTrigger: { trigger: root.current, start: "top 70%" } });
     }, root);
