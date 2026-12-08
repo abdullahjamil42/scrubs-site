@@ -4,14 +4,17 @@ export const BRAND = "Rounds"; // PLACEHOLDER brand name
 
 export const WHATSAPP = "https://wa.me/920000000000"; // PLACEHOLDER number
 
+// Prefix for files in public/ (the site is served from a sub-path on GitHub Pages)
+export const asset = (p: string) => `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${p}`;
+
 export type Colour = { name: string; hex: string; img: string };
 
 export const COLOURS: Colour[] = [
-  { name: "Navy", hex: "#22304f", img: "/scrubs/top-navy.webp" },
-  { name: "Ceil blue", hex: "#8fb0cc", img: "/scrubs/top-ceil.webp" },
-  { name: "Wine", hex: "#6a2333", img: "/scrubs/top-wine.webp" },
-  { name: "Royal", hex: "#2e4c9e", img: "/scrubs/top-royal.webp" },
-  { name: "Charcoal", hex: "#3a3d42", img: "/scrubs/top-charcoal.webp" },
+  { name: "Navy", hex: "#22304f", img: asset("/scrubs/top-navy.webp") },
+  { name: "Ceil blue", hex: "#8fb0cc", img: asset("/scrubs/top-ceil.webp") },
+  { name: "Wine", hex: "#6a2333", img: asset("/scrubs/top-wine.webp") },
+  { name: "Royal", hex: "#2e4c9e", img: asset("/scrubs/top-royal.webp") },
+  { name: "Charcoal", hex: "#3a3d42", img: asset("/scrubs/top-charcoal.webp") },
 ];
 
 // The scroll story, one entry per step

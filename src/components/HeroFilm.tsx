@@ -11,7 +11,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 type Manifest = { desktop: number; mobile: number };
 
-const src = (set: "d" | "m", i: number) => `/film/${set}/f_${String(i + 1).padStart(3, "0")}.webp`;
+const src = (set: "d" | "m", i: number) => `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/film/${set}/f_${String(i + 1).padStart(3, "0")}.webp`;
 
 export default function HeroFilm({ manifest }: { manifest: Manifest }) {
   const root = useRef<HTMLElement>(null);
