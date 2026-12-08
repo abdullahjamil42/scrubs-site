@@ -47,14 +47,23 @@ export default function Hero() {
       };
       addEventListener("pointermove", onMove);
 
-      // Scroll out: lines split apart, garment pushes towards the camera, everything dims into the next scene
-      const tl = gsap.timeline({ scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: lag(0.6) } });
-      tl.to(".hl-0", { xPercent: -40 }, 0)
-        .to(".hl-1", { xPercent: 30 }, 0)
-        .to(".hl-2", { xPercent: -20 }, 0)
-        .to(".h-headline", { opacity: 0, filter: "blur(12px)" }, 0.2)
-        .to(".h-bg", { scale: 1.25 }, 0)
-        .to(".h-dim", { opacity: 1 }, 0)
+      // Scroll out. The backdrop holds still in the viewport (it moves down exactly as far as the page
+      // scrolls up), so there is no moving edge; the colour section's backdrop crossfades in over it.
+      // Text and sticker drift apart and fade in the first part of the scroll.
+      gsap.to(".h-clip", {
+        y: () => root.current!.offsetHeight,
+        ease: "none",
+        scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: true, invalidateOnRefresh: true },
+      });
+      const tl = gsap.timeline({ defaults: { ease: "power1.out" }, scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: lag(0.6) } });
+      tl.to(".hl-0", { xPercent: -30, duration: 0.5 }, 0)
+        .to(".hl-1", { xPercent: 24, duration: 0.5 }, 0)
+        .to(".hl-2", { xPercent: -16, duration: 0.5 }, 0)
+        .to(".h-headline", { opacity: 0, filter: "blur(10px)", duration: 0.4 }, 0)
+        .to(".h-foot", { opacity: 0, y: -24, duration: 0.3 }, 0)
+        .to(".sticker", { opacity: 0, scale: 0.6, duration: 0.35 }, 0)
+        .to(".h-bg", { scale: 1.12, duration: 1, ease: "none" }, 0)
+        .to(".h-dim", { opacity: 0.5, duration: 1, ease: "none" }, 0)
         .to(".sticker", { rotation: 200 }, 0);
 
       // Focus and lock: the garment layer is position: fixed. The first part of the scroll pulls the

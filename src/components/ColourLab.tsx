@@ -31,7 +31,10 @@ export default function ColourLab() {
         { y: () => -root.current!.offsetHeight },
         { y: 0, ease: "none", scrollTrigger: { trigger: root.current, start: "top bottom", end: "top top", scrub: true, invalidateOnRefresh: true } }
       );
-      gsap.from(".cl-bg", { opacity: 0, ease: "none", scrollTrigger: { trigger: root.current, start: "top bottom", end: "top 30%", scrub: true } });
+      // crossfade over the hero's backdrop; the outlined colour word and caption follow a little later
+      gsap.from([".cl-bg", ".cl-shade"], { opacity: 0, ease: "sine.inOut", scrollTrigger: { trigger: root.current, start: "top 85%", end: "top 15%", scrub: true } });
+      gsap.from(".cl-words", { opacity: 0, scale: 1.06, ease: "power1.out", scrollTrigger: { trigger: root.current, start: "top 40%", end: "top top", scrub: true } });
+      gsap.from(".cl-side", { opacity: 0, y: 24, ease: "power1.out", scrollTrigger: { trigger: root.current, start: "top 35%", end: "top top", scrub: true } });
 
       const tl = gsap.timeline({
         defaults: { ease: "power2.inOut" },

@@ -71,11 +71,13 @@ export default function Rail() {
     const ctx = gsap.context(() => {
       const t = track.current!;
       const dist = () => t.scrollWidth - innerWidth;
-      gsap.to(t, {
-        x: () => -dist(),
-        ease: "none",
-        scrollTrigger: { trigger: root.current, start: "top top", end: () => `+=${dist() * (isPhone() ? 0.6 : 1)}`, pin: true, scrub: lag(0.6), anticipatePin: 1, invalidateOnRefresh: true },
-      });
+      // Phones swipe the track natively (CSS scroll-snap); desktops get the pinned horizontal scroll
+      if (!isPhone())
+        gsap.to(t, {
+          x: () => -dist(),
+          ease: "none",
+          scrollTrigger: { trigger: root.current, start: "top top", end: () => `+=${dist()}`, pin: true, scrub: lag(0.6), anticipatePin: 1, invalidateOnRefresh: true },
+        });
       gsap.from(".pcard", { y: 120, rotation: (i) => (i % 2 ? 6 : -6), opacity: 0, stagger: 0.1, duration: 1, ease: "expo.out", scrollTrigger: { trigger: root.current, start: "top 70%" } });
     }, root);
     return () => ctx.revert();
@@ -83,6 +85,12 @@ export default function Rail() {
 
   return (
     <section ref={root} id="range" className="rail">
+      {/* phones: the intro sits above the swipe carousel */}
+      <div className="rail-intro rail-head">
+        <span className="mono lime-t">The drop · 4 pieces</span>
+        <h2 className="display rail-h">The range</h2>
+        <p className="muted">Tap a colour on any piece. Swipe →</p>
+      </div>
       <div ref={track} className="rail-track">
         <div className="rail-intro">
           <span className="mono lime-t">The drop · 4 pieces</span>

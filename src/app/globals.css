@@ -161,6 +161,7 @@ h3 { font-size: 20px; letter-spacing: -0.01em; }
 /* ============ Gen-Z redesign ============ */
 :root { --lime: #d4ff3f; --ink: #0b0c0c; }
 html { background: var(--ink); }
+html, body { overflow-x: clip; }
 .display { font-family: var(--display), var(--sans), sans-serif; font-weight: 800; letter-spacing: -0.04em; text-transform: uppercase; line-height: 0.86; }
 .lime-t { color: var(--lime); }
 .fill { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -185,27 +186,29 @@ html { background: var(--ink); }
 .btn.bag { height: 40px; border-radius: 999px; background: #fff; color: var(--ink); gap: 8px; padding: 0 20px; }
 
 /* Hero */
-.hero2 { position: relative; z-index: 4; height: 100vh; height: 100svh; overflow-x: clip; isolation: isolate; }
+/* No z-index or isolation here: the fixed garment must stack above the colour section, which stacks above the hero */
+.hero2 { position: relative; height: 100vh; height: 100svh; overflow-x: clip; }
 .h-clip { position: absolute; inset: 0; overflow: hidden; }
 .h-bg { position: absolute; inset: 0; transform-origin: 70% 40%; }
 .h-vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at 70% 40%, transparent 20%, rgba(11, 12, 12, 0.75) 80%), linear-gradient(180deg, rgba(11, 12, 12, 0.5), transparent 30%, transparent 55%, rgba(11, 12, 12, 0.9)); }
 .h-dim { position: absolute; inset: 0; background: var(--ink); opacity: 0; }
-.h-garment-wrap { position: fixed; right: 6vw; top: 14vh; width: min(42vw, 640px); height: 76vh; z-index: 1; }
+.h-garment-wrap { position: fixed; right: 6vw; top: 14vh; width: min(42vw, 640px); height: 76vh; z-index: 6; }
 .h-fly { width: 100%; height: 100%; will-change: transform; }
 .h-garment { width: 100%; height: 100%; }
-.h-headline { position: absolute; left: var(--pad); top: 18vh; z-index: 2; display: flex; flex-direction: column; font-family: var(--display), sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: -0.05em; line-height: 0.84; font-size: clamp(52px, 8.6vw, 156px); color: #fff; max-width: none; }
+.h-headline { position: absolute; left: var(--pad); top: 18vh; z-index: 7; display: flex; flex-direction: column; font-family: var(--display), sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: -0.05em; line-height: 0.84; font-size: clamp(52px, 8.6vw, 156px); color: #fff; max-width: none; }
 .hl { display: block; overflow: hidden; padding-bottom: 0.04em; white-space: nowrap; }
 .hl-1 { padding-left: 0.6em; color: transparent; -webkit-text-stroke: 2px #fff; }
 .hl-2 { color: var(--lime); }
 .ch { display: inline-block; }
-.sticker { position: absolute; z-index: 3; width: clamp(110px, 11vw, 168px); right: 34vw; top: 58vh; }
-.h-foot { position: absolute; left: var(--pad); right: var(--pad); bottom: 32px; z-index: 3; display: flex; align-items: flex-end; gap: 32px; }
+.sticker { position: absolute; z-index: 7; width: clamp(110px, 11vw, 168px); right: 34vw; top: 58vh; }
+.h-foot { position: absolute; left: var(--pad); right: var(--pad); bottom: 32px; z-index: 7; display: flex; align-items: flex-end; gap: 32px; }
 .h-lede { max-width: 26em; color: rgba(255, 255, 255, 0.75); font-size: 17px; }
 .h-foot .actions { margin-left: auto; }
 .scroll-hint { position: absolute; left: 50%; bottom: -20px; font-size: 11px; color: rgba(255, 255, 255, 0.4); transform: translateX(-50%); }
 
 /* Colour lab */
-.lab { position: relative; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate; }
+/* overflow-y stays visible so the held-still backdrop can cover the hero while it crossfades in */
+.lab { position: relative; z-index: 5; height: 100vh; height: 100svh; overflow-x: clip; }
 .cl-bg { position: absolute; inset: 0; }
 .cl-shade { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 30%, rgba(11, 12, 12, 0.6) 100%); }
 .cl-words { position: absolute; inset: 0; display: grid; place-items: center; z-index: 1; }
@@ -230,6 +233,7 @@ html { background: var(--ink); }
 /* Product rail */
 .rail { position: relative; height: 100vh; height: 100svh; overflow: hidden; background: var(--ink); }
 .rail-track { display: flex; align-items: center; gap: 32px; height: 100%; padding: 96px var(--pad) 48px; width: max-content; }
+.rail-head { display: none; }
 .rail-intro, .rail-end { width: min(36vw, 520px); display: flex; flex-direction: column; gap: 16px; flex: none; }
 .rail-h { font-size: clamp(64px, 9vw, 160px); }
 .rail-end .display { font-size: clamp(40px, 5vw, 80px); }
@@ -280,23 +284,55 @@ html { background: var(--ink); }
 @media (max-width: 767px) {
   .nav2 nav { display: none; }
   .nav2 { gap: 12px; padding-left: 20px; justify-content: space-between; }
-  .h-headline { top: 14vh; font-size: 8.4vw; }
+  .h-headline { top: 13vh; top: 13svh; font-size: 8.7vw; }
   .hl-1 { -webkit-text-stroke-width: 1px; }
-  .h-garment-wrap { right: -10vw; top: 27vh; width: 76vw; height: 40vh; }
-  .sticker { right: auto; left: var(--pad); top: 40vh; width: 92px; }
+  .h-garment-wrap { right: 3vw; top: 28vh; top: 28svh; width: 90vw; height: 50vh; height: 50svh; }
+  .sticker { right: auto; left: var(--pad); top: 62vh; top: 62svh; width: 80px; }
   .scroll-hint { display: none; }
   .h-foot .btn { height: 48px; flex: 1; }
   .h-foot { flex-direction: column; align-items: stretch; gap: 16px; bottom: 24px; }
   .h-foot .actions { margin: 0; display: flex; }
   .h-lede { font-size: 15px; }
-  .cl-g { width: 80vw; }
-  .cl-side { bottom: 32px; }
-  .rail-intro, .rail-end { width: 80vw; }
-  .pcard { width: 80vw; height: 70vh; }
-  .sizes2 { grid-template-columns: 1fr; gap: 32px; padding: 96px var(--pad); }
-  .size-grid { grid-template-columns: repeat(2, 1fr); }
-  .ward { grid-template-columns: 1fr; padding: 120px var(--pad); }
-  .w-stickers { position: static; justify-content: flex-start; }
+  .cl-stage { inset: 12vh 0 26vh; inset: 12svh 0 26svh; }
+  .cl-g { width: 88vw; }
+  .cl-word { font-size: 22vw; -webkit-text-stroke-width: 1px; }
+  .cl-side { bottom: 28px; right: var(--pad); }
+  .cl-title { font-size: 26px; }
+  .cl-mood { font-size: 15px; }
+
+  /* Range: a native swipe carousel on phones instead of the pinned horizontal scroll */
+  .rail { height: auto; overflow: visible; padding: 96px 0 64px; }
+  .rail-track { width: auto; height: auto; padding: 0 var(--pad); gap: 16px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding: 0 var(--pad); scrollbar-width: none; -webkit-overflow-scrolling: touch; align-items: stretch; }
+  .rail-track::-webkit-scrollbar { display: none; }
+  .rail-track > .rail-intro { display: none; }
+  .rail-head { display: flex; width: auto; padding: 0 var(--pad) 24px; }
+  .rail-end { width: 70vw; justify-content: center; scroll-snap-align: end; }
+  .rail-h { font-size: 13vw; }
+  .rail-end .display { font-size: 10vw; }
+  .pcard { width: 78vw; height: auto; min-height: 0; aspect-ratio: 3 / 4.4; max-height: 76svh; padding: 20px; border-radius: 24px; scroll-snap-align: start; }
+  .pcard h3 { font-size: 24px; }
+  .pcard-price { white-space: nowrap; font-size: 14px; }
+  .pcard-note { font-size: 14px; }
+  .pcard-row { gap: 8px; }
+  .pcard .chip { width: 22px; height: 22px; }
+  .pcard .btn.sm { padding: 0 14px; height: 40px; white-space: nowrap; }
+
+  .sizes2 { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 96px var(--pad); }
+  .sizes2 h2 { font-size: 12vw; }
+  .size-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .size-cell { padding: 14px 16px; border-radius: 16px; }
+  .size-s { font-size: 34px; }
+  .size-cell .mono { font-size: 12px; }
+  .ward { grid-template-columns: minmax(0, 1fr); padding: 112px var(--pad) 96px; gap: 32px; }
+  .w-h { font-size: 15vw; }
+  .w-stickers { position: static; justify-content: flex-start; max-width: none; }
+  .w-sticker { font-size: 15px; padding: 10px 16px; }
+  .w-cta .btn { width: 100%; justify-content: center; height: 52px; }
+  .bigfoot { padding-top: 48px; }
+  .bf-row { flex-wrap: wrap; gap: 12px 20px; font-size: 14px; }
+  .bf-row span:first-of-type { flex-basis: 100%; margin: 0; }
+  .bf-row .credit { flex-basis: 100%; }
+  .bf-word { font-size: 14vw; }
 }
 
 /* Product photos (recoloured cutouts) */
@@ -307,3 +343,5 @@ img.photo { display: block; object-fit: contain; filter: drop-shadow(0 40px 60px
 .lab .cl-g:first-child { visibility: hidden; }
 .lab.caught .cl-g:first-child { visibility: visible; }
 @media (prefers-reduced-motion: reduce) { .lab .cl-g:first-child { visibility: visible; } }
+.show-phone { display: none; }
+@media (max-width: 767px) { .show-phone { display: inline; } .hide-phone { display: none; } }
