@@ -6,7 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { FabricBg } from "./Fabric";
 import { COLOURS } from "@/data";
 
-import { lag } from "@/lib/motion";
+import { isPhone, lag } from "@/lib/motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -107,11 +107,15 @@ export default function Hero() {
           },
         },
       });
+      // Desktop: a quick pull into focus, then a long hold. Phone: the garment starts small and
+      // grows steadily over most of the scroll, so it only takes over the screen as the colours arrive.
+      const phone = isPhone();
+      const d = phone ? 0.8 : 0.3;
       flyTl
-        .to(fly, { x: () => g0.dx, y: () => g0.dy, scale: () => g0.s, ease: "power3.inOut", duration: 0.3 }, 0)
-        .to(fly, { rotation: -6, duration: 0.15, ease: "sine.inOut" }, 0)
-        .to(fly, { rotation: 0, duration: 0.15, ease: "sine.inOut" }, 0.15)
-        .to({}, { duration: 0.7 }); // locked
+        .to(fly, { x: () => g0.dx, y: () => g0.dy, scale: () => g0.s, ease: phone ? "power1.inOut" : "power3.inOut", duration: d }, 0)
+        .to(fly, { rotation: -6, duration: d / 2, ease: "sine.inOut" }, 0)
+        .to(fly, { rotation: 0, duration: d / 2, ease: "sine.inOut" }, d / 2)
+        .to({}, { duration: 1 - d }); // locked
       if (scrollY > 0) ScrollTrigger.refresh();
 
       return () => removeEventListener("pointermove", onMove);

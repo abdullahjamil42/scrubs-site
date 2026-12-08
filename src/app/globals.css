@@ -286,7 +286,8 @@ html, body { overflow-x: clip; }
   .nav2 { gap: 12px; padding-left: 20px; justify-content: space-between; }
   .h-headline { top: 13vh; top: 13svh; font-size: 8.7vw; }
   .hl-1 { -webkit-text-stroke-width: 1px; }
-  .h-garment-wrap { right: 3vw; top: 28vh; top: 28svh; width: 90vw; height: 50vh; height: 50svh; }
+  /* small and tucked bottom-right on phones; it grows into the colour section as you scroll */
+  .h-garment-wrap { right: -2vw; top: 42vh; top: 42svh; width: 50vw; height: 30vh; height: 30svh; }
   .sticker { right: auto; left: var(--pad); top: 62vh; top: 62svh; width: 80px; }
   .scroll-hint { display: none; }
   .h-foot .btn { height: 48px; flex: 1; }
