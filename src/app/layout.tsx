@@ -1,11 +1,30 @@
 import type { Metadata } from "next";
-import { Familjen_Grotesk, JetBrains_Mono, Syne } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { BRAND } from "@/data";
 
-const sans = Familjen_Grotesk({ subsets: ["latin"], weight: ["400", "500"], variable: "--sans" });
-const display = Syne({ subsets: ["latin"], weight: ["700", "800"], variable: "--display" });
-const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--mono" });
+// Fonts are stored in the repo (from Fontsource, OFL) so builds never download them
+const sans = localFont({
+  src: [
+    { path: "../fonts/familjen-grotesk-latin-400-normal.woff2", weight: "400" },
+    { path: "../fonts/familjen-grotesk-latin-500-normal.woff2", weight: "500" },
+  ],
+  variable: "--sans",
+});
+const display = localFont({
+  src: [
+    { path: "../fonts/syne-latin-700-normal.woff2", weight: "700" },
+    { path: "../fonts/syne-latin-800-normal.woff2", weight: "800" },
+  ],
+  variable: "--display",
+});
+const mono = localFont({
+  src: [
+    { path: "../fonts/jetbrains-mono-latin-400-normal.woff2", weight: "400" },
+    { path: "../fonts/jetbrains-mono-latin-500-normal.woff2", weight: "500" },
+  ],
+  variable: "--mono",
+});
 
 export const metadata: Metadata = {
   title: `${BRAND} · Scrubs for doctors, nurses and students`,
