@@ -15,6 +15,21 @@ const MOOD = ["Night shift classic", "Calm on the ward", "Main character energy"
 export default function ColourLab() {
   const root = useRef<HTMLElement>(null);
 
+  // Each colour name fills at most 94% of the screen width (they differ a lot in length)
+  useEffect(() => {
+    const words = Array.from(root.current!.querySelectorAll<HTMLElement>(".cl-word"));
+    const fitWords = () =>
+      words.forEach((w) => {
+        w.style.fontSize = "";
+        const max = innerWidth * 0.94;
+        if (w.scrollWidth > max) w.style.fontSize = `${(parseFloat(getComputedStyle(w).fontSize) * max) / w.scrollWidth}px`;
+      });
+    fitWords();
+    document.fonts?.ready.then(fitWords);
+    addEventListener("resize", fitWords);
+    return () => removeEventListener("resize", fitWords);
+  }, []);
+
   useEffect(() => {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) return;
