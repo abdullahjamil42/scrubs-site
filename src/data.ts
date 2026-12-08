@@ -59,3 +59,11 @@ export const SIZES = [
 ];
 
 export const pkr = (n: number) => `Rs ${n.toLocaleString("en-PK")}`;
+
+// Captions for the scroll film, shown from progress `at` (0 to 1). Match them to the real footage.
+export const FILM_STEPS = [
+  { at: 0, label: "V-neck top", line: "Cut and stitched in our own workshop" }, // PLACEHOLDER claim
+  { at: 0.25, label: "Bound V-neck", line: "Keeps its shape wash after wash" },
+  { at: 0.5, label: "Three pockets", line: "Chest pocket for pens, two deep hip pockets" },
+  { at: 0.75, label: "Five colours, one fit", line: "Navy, ceil blue, wine, royal and charcoal" },
+];

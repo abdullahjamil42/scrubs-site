@@ -1,9 +1,22 @@
+import fs from "node:fs";
+import path from "node:path";
 import HeroScrub from "@/components/HeroScrub";
+import HeroFilm from "@/components/HeroFilm";
 import Catalogue from "@/components/Catalogue";
 import SmoothScroll from "@/components/SmoothScroll";
 import { BRAND, COLOURS, SIZES, WHATSAPP } from "@/data";
 
+// Use the scroll film when frames exist (scripts/frames.sh), otherwise the drawn version
+function filmManifest() {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(process.cwd(), "public/film/manifest.json"), "utf8")) as { desktop: number; mobile: number };
+  } catch {
+    return null;
+  }
+}
+
 export default function Home() {
+  const film = filmManifest();
   return (
     <>
       <header className="nav">
@@ -22,7 +35,7 @@ export default function Home() {
       </header>
 
       <main>
-        <HeroScrub />
+        {film ? <HeroFilm manifest={film} /> : <HeroScrub />}
 
         <section id="shop" className="section">
           <div className="head" data-reveal>
