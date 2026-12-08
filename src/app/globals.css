@@ -224,7 +224,7 @@ html, body { overflow-x: clip; }
 
 /* Marquee */
 .mq { padding: 96px 0; overflow: hidden; display: flex; flex-direction: column; gap: 8px; background: var(--ink); }
-.mq-row { display: flex; white-space: nowrap; will-change: transform; }
+.mq-row { display: flex; width: max-content; white-space: nowrap; will-change: transform; }
 .mq-item { display: inline-flex; align-items: center; gap: 0.35em; padding-right: 0.35em; font-size: clamp(48px, 9vw, 150px); color: #fff; }
 .mq-item.outline { color: transparent; -webkit-text-stroke: 2px rgba(255, 255, 255, 0.7); }
 .mq-b .mq-item:not(.outline) { color: var(--lime); }
