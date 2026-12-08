@@ -116,6 +116,8 @@ export default function Hero() {
         .to(fly, { rotation: -6, duration: d / 2, ease: "sine.inOut" }, 0)
         .to(fly, { rotation: 0, duration: d / 2, ease: "sine.inOut" }, d / 2)
         .to({}, { duration: 1 - d }); // locked
+      // Phone: the garment sits dimmed in the hero and lights up as it comes into focus
+      if (phone) flyTl.fromTo(fly, { filter: "brightness(0.5) saturate(0.8)" }, { filter: "brightness(1) saturate(1)", ease: "power1.in", duration: d }, 0);
       if (scrollY > 0) ScrollTrigger.refresh();
 
       return () => removeEventListener("pointermove", onMove);

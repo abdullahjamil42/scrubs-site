@@ -287,7 +287,7 @@ html, body { overflow-x: clip; }
   .h-headline { top: 13vh; top: 13svh; font-size: 8.7vw; }
   .hl-1 { -webkit-text-stroke-width: 1px; }
   /* small and tucked bottom-right on phones; it grows into the colour section as you scroll */
-  .h-garment-wrap { right: -2vw; top: 42vh; top: 42svh; width: 50vw; height: 30vh; height: 30svh; }
+  .h-garment-wrap { right: -12vw; top: 25vh; top: 25svh; width: 80vw; height: 46vh; height: 46svh; }
   .sticker { right: auto; left: var(--pad); top: 62vh; top: 62svh; width: 80px; }
   .scroll-hint { display: none; }
   .h-foot .btn { height: 48px; flex: 1; }
