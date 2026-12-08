@@ -6,7 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { FabricBg } from "./Fabric";
 import { COLOURS } from "@/data";
 
-import { lag, pinLen } from "@/lib/motion";
+import { isPhone, lag, pinLen } from "@/lib/motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -43,7 +43,9 @@ export default function ColourLab() {
 
       // Entry: the background layers hold still in the viewport while the section rises,
       // so it reads as the backdrop changing behind the locked garment rather than a new section sliding in
-      gsap.fromTo(
+      // Phones: the layers are position: fixed in CSS instead (a script chasing native touch scroll
+      // lags a frame and shakes), and the section's clip-path cuts them off at its bottom edge.
+      if (!isPhone()) gsap.fromTo(
         [".cl-bg", ".cl-shade", ".cl-words"],
         { y: () => -root.current!.offsetHeight },
         // start one section-height below the top (not "top bottom"): the section is the large viewport

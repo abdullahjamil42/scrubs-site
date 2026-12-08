@@ -299,6 +299,11 @@ html, body { overflow-x: clip; }
   .h-foot { flex-direction: column; align-items: stretch; gap: 16px; bottom: calc(24px + var(--bar)); }
   .h-foot .actions { margin: 0; display: flex; }
   .h-lede { font-size: 15px; }
+  /* The backdrop is pinned to the screen with CSS (no scroll-chasing script, so it cannot shake);
+     the clip-path lets it reach up over the hero while it fades in, and cuts it off at the section's
+     bottom edge, which reveals it on the way in and wipes it away on the way out. */
+  .lab { clip-path: inset(-200lvh 0 0 0); }
+  .lab .cl-bg, .lab .cl-shade, .lab .cl-words { position: fixed; inset: 0 0 auto 0; height: 100lvh; }
   .cl-stage { inset: 12vh 0 26vh; inset: 12svh 0 calc(26svh + var(--bar)); }
   .cl-g { width: 88vw; }
   .cl-word { -webkit-text-stroke-width: 1px; }
