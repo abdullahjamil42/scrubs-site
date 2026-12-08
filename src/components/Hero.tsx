@@ -4,7 +4,6 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { FabricBg } from "./Fabric";
-import { FabricGarment } from "./FabricGarment";
 import { COLOURS } from "@/data";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -39,9 +38,10 @@ export default function Hero() {
       const g = document.querySelector<HTMLElement>(".h-garment-wrap");
       const qx = gsap.quickTo(g, "x", { duration: 0.8, ease: "power3.out" });
       const qy = gsap.quickTo(g, "y", { duration: 0.8, ease: "power3.out" });
+      let damp = 1; // parallax fades out while the garment flies, so the handoff lands exactly
       const onMove = (e: PointerEvent) => {
-        qx((e.clientX / innerWidth - 0.5) * 30);
-        qy((e.clientY / innerHeight - 0.5) * 20);
+        qx((e.clientX / innerWidth - 0.5) * 30 * damp);
+        qy((e.clientY / innerHeight - 0.5) * 20 * damp);
       };
       addEventListener("pointermove", onMove);
 
@@ -51,10 +51,65 @@ export default function Hero() {
         .to(".hl-1", { xPercent: 30 }, 0)
         .to(".hl-2", { xPercent: -20 }, 0)
         .to(".h-headline", { opacity: 0, filter: "blur(12px)" }, 0.2)
-        .to(".h-garment", { scale: 1.7, rotation: -10, yPercent: 20 }, 0)
         .to(".h-bg", { scale: 1.25 }, 0)
         .to(".h-dim", { opacity: 1 }, 0)
         .to(".sticker", { rotation: 200 }, 0);
+
+      // Flight: the hero top travels down into the colour section and becomes its first garment.
+      // Positions are measured from layout, so it lands on the .cl-g it hands over to.
+      const fly = document.querySelector<HTMLElement>(".h-fly")!;
+      const img = document.querySelector<HTMLImageElement>(".h-garment")!;
+      const target = document.querySelector<HTMLElement>(".cl-g")!;
+      const lab = document.querySelector<HTMLElement>(".lab")!;
+      // rendered size of an object-fit: contain image inside a box
+      const fit = (w: number, h: number) => Math.min(w / (img.naturalWidth || 1200), h / (img.naturalHeight || 1285));
+      const docRect = (el: HTMLElement) => {
+        const r = el.getBoundingClientRect();
+        return { x: r.left + r.width / 2, y: r.top + scrollY + r.height / 2, w: r.width, h: r.height };
+      };
+      const geo = () => {
+        gsap.set(fly, { clearProps: "transform" });
+        const a = docRect(fly);
+        // .cl-g may carry transforms from the lab timeline; use its untransformed box
+        const t = docRect(target.parentElement!);
+        const tw = target.offsetWidth, th = target.offsetHeight;
+        return { dx: t.x - a.x, dy: t.y - a.y, s: fit(tw, th) / fit(a.w, a.h) };
+      };
+      let g0 = geo();
+      const flyTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: root.current,
+          start: "top top",
+          endTrigger: lab,
+          end: "top top",
+          scrub: true,
+          invalidateOnRefresh: true,
+          onRefreshInit: () => {
+            g0 = geo();
+          },
+          onUpdate: (st) => {
+            damp = 1 - st.progress;
+            if (st.progress > 0.02) {
+              qx(0);
+              qy(0);
+            }
+          },
+          // handoff: at the lab's pin the real lab garment takes over
+          onLeave: () => {
+            lab.classList.add("caught");
+            fly.style.visibility = "hidden";
+          },
+          onEnterBack: () => {
+            lab.classList.remove("caught");
+            fly.style.visibility = "";
+          },
+        },
+      });
+      flyTl
+        .to(fly, { x: () => g0.dx, y: () => g0.dy, scale: () => g0.s, ease: "power2.inOut", duration: 1 }, 0)
+        .to(fly, { rotation: -9, duration: 0.5, ease: "sine.inOut" }, 0)
+        .to(fly, { rotation: 0, duration: 0.5, ease: "sine.inOut" }, 0.5);
+      if (scrollY > 0) ScrollTrigger.refresh();
 
       return () => removeEventListener("pointermove", onMove);
     }, root);
@@ -63,15 +118,20 @@ export default function Hero() {
 
   return (
     <section ref={root} className="hero2">
-      <div className="h-bg">
-        <FabricBg id="hbg" colour="#ffffff" className="fill" />
-        <div className="tint" style={{ background: COLOURS[0].hex }} />
+      <div className="h-clip">
+        <div className="h-bg">
+          <FabricBg id="hbg" colour="#ffffff" className="fill" />
+          <div className="tint" style={{ background: COLOURS[0].hex }} />
+        </div>
+        <div className="h-vignette" />
+        <div className="h-dim" />
       </div>
-      <div className="h-vignette" />
-      <div className="h-dim" />
 
       <div className="h-garment-wrap">
-        <FabricGarment kind="top" colour={COLOURS[0].hex} id="hg" className="h-garment" title="Navy V-neck scrub top" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <div className="h-fly">
+          <img src={COLOURS[0].img} alt="Navy V-neck scrub top" className="h-garment photo" fetchPriority="high" />
+        </div>
       </div>
 
       <h1 className="h-headline" aria-label="Scrubs for the 3am round">

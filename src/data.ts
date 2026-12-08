@@ -4,14 +4,14 @@ export const BRAND = "Rounds"; // PLACEHOLDER brand name
 
 export const WHATSAPP = "https://wa.me/920000000000"; // PLACEHOLDER number
 
-export type Colour = { name: string; hex: string };
+export type Colour = { name: string; hex: string; img: string };
 
 export const COLOURS: Colour[] = [
-  { name: "Navy", hex: "#22304f" },
-  { name: "Ceil blue", hex: "#8fb0cc" },
-  { name: "Wine", hex: "#6a2333" },
-  { name: "Royal", hex: "#2e4c9e" },
-  { name: "Charcoal", hex: "#3a3d42" },
+  { name: "Navy", hex: "#22304f", img: "/scrubs/top-navy.webp" },
+  { name: "Ceil blue", hex: "#8fb0cc", img: "/scrubs/top-ceil.webp" },
+  { name: "Wine", hex: "#6a2333", img: "/scrubs/top-wine.webp" },
+  { name: "Royal", hex: "#2e4c9e", img: "/scrubs/top-royal.webp" },
+  { name: "Charcoal", hex: "#3a3d42", img: "/scrubs/top-charcoal.webp" },
 ];
 
 // The scroll story, one entry per step

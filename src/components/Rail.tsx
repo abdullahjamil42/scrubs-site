@@ -29,12 +29,16 @@ function Card({ p, n }: { p: Product; n: number }) {
       <span className="pcard-n mono">{String(n).padStart(2, "0")}</span>
       <div className="pcard-art">
         {p.kind === "set" ? (
-          <div className="pcard-set">
-            <FabricGarment kind="top" colour={col.hex} id={`${p.id}-t-${c}`} className="pcard-svg" />
-            <FabricGarment kind="trousers" colour={col.hex} id={`${p.id}-b-${c}`} className="pcard-svg" />
-          </div>
+          // PLACEHOLDER: no trouser photo yet, the set shows its top
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={col.img} alt={`${p.name} in ${col.name}`} className="pcard-svg photo" loading="lazy" />
         ) : (
-          <FabricGarment kind={p.kind === "top" ? "top" : p.kind === "jogger" ? "jogger" : "trousers"} colour={col.hex} id={`${p.id}-${c}`} className="pcard-svg" title={`${p.name} in ${col.name}`} />
+          p.kind === "top" ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={col.img} alt={`${p.name} in ${col.name}`} className="pcard-svg photo" loading="lazy" />
+          ) : (
+            <FabricGarment kind={p.kind === "jogger" ? "jogger" : "trousers"} colour={col.hex} id={`${p.id}-${c}`} className="pcard-svg" title={`${p.name} in ${col.name}`} />
+          )
         )}
       </div>
       <div className="pcard-body">

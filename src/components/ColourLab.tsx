@@ -4,7 +4,6 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { FabricBg } from "./Fabric";
-import { FabricGarment } from "./FabricGarment";
 import { COLOURS } from "@/data";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -62,7 +61,8 @@ export default function ColourLab() {
       <div className="cl-stage">
         {COLOURS.map((c) => (
           <div key={c.name} className="cl-g">
-            <FabricGarment kind="top" colour={c.hex} id={`cl-${c.name.replace(/\s/g, "")}`} className="cl-svg" title={`${c.name} scrub top`} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={c.img} alt={`${c.name} scrub top`} className="cl-svg photo" loading="lazy" />
           </div>
         ))}
       </div>

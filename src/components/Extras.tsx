@@ -76,6 +76,7 @@ export function BigFoot() {
         </a>
         <a href="#">Instagram</a>
         <a href="#">TikTok</a>
+        <span className="credit">Product image: Magnific</span>
       </div>
       <div className="bf-word display" aria-label={BRAND}>
         {BRAND.split("").map((c, i) => (
