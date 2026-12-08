@@ -46,7 +46,9 @@ export default function ColourLab() {
       gsap.fromTo(
         [".cl-bg", ".cl-shade", ".cl-words"],
         { y: () => -root.current!.offsetHeight },
-        { y: 0, ease: "none", scrollTrigger: { trigger: root.current, start: "top bottom", end: "top top", scrub: true, invalidateOnRefresh: true } }
+        // start one section-height below the top (not "top bottom"): the section is the large viewport
+        // tall on phones, so the scroll distance has to match it exactly or the backdrop drifts
+        { y: 0, ease: "none", scrollTrigger: { trigger: root.current, start: () => `top top+=${root.current!.offsetHeight}`, end: "top top", scrub: true, invalidateOnRefresh: true } }
       );
       // crossfade over the hero's backdrop; the outlined colour word and caption follow a little later
       gsap.from([".cl-bg", ".cl-shade"], { opacity: 0, ease: "sine.inOut", scrollTrigger: { trigger: root.current, start: "top 85%", end: "top 15%", scrub: true } });
