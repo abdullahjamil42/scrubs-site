@@ -68,22 +68,60 @@ export default function Rail() {
 
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let cleanup = () => {};
     const ctx = gsap.context(() => {
       const t = track.current!;
       const dist = () => t.scrollWidth - innerWidth;
       // Phones swipe the track natively (CSS scroll-snap); desktops get the pinned horizontal scroll
       // The sideways move takes twice its own distance in scroll (at least a screen and a half), then holds
       // on the last card for a moment before the section scrolls away.
-      if (!isPhone())
-        gsap
+      if (!isPhone()) {
+        const tl = gsap
           .timeline({
             scrollTrigger: { trigger: root.current, start: "top top", end: () => `+=${Math.max(dist() * 2, innerHeight * 1.5) * 1.15}`, pin: true, scrub: lag(0.8), invalidateOnRefresh: true },
           })
           .to(t, { x: () => -dist(), ease: "none", duration: 1 })
           .to({}, { duration: 0.15 });
+
+        // Swipe / drag the track sideways: the pinned scene is driven by scroll, so a drag of dx px
+        // becomes the matching scroll distance and the timeline follows.
+        const st = tl.scrollTrigger!;
+        let startX = 0, startY = 0, dragging = false, down = false, moved = false;
+        const px = () => (st.end - st.start) / 1.15 / Math.max(dist(), 1); // scroll px per track px
+        const onDown = (e: PointerEvent) => {
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          if ((e.target as HTMLElement).closest("button, a, input")) return;
+          down = true; dragging = false; moved = false;
+          startX = e.clientX; startY = scrollY;
+        };
+        const onMoveDrag = (e: PointerEvent) => {
+          if (!down) return;
+          const dx = e.clientX - startX;
+          if (!dragging && Math.abs(dx) > 6) {
+            dragging = true; moved = true;
+            t.setPointerCapture(e.pointerId);
+            t.classList.add("dragging");
+          }
+          if (dragging) scrollTo({ top: startY - dx * px(), behavior: "instant" as ScrollBehavior });
+        };
+        const onUp = () => { down = false; dragging = false; t.classList.remove("dragging"); };
+        const onClickCapture = (e: MouseEvent) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } };
+        t.addEventListener("pointerdown", onDown);
+        t.addEventListener("pointermove", onMoveDrag);
+        t.addEventListener("pointerup", onUp);
+        t.addEventListener("pointercancel", onUp);
+        t.addEventListener("click", onClickCapture, true);
+        cleanup = () => {
+          t.removeEventListener("pointerdown", onDown);
+          t.removeEventListener("pointermove", onMoveDrag);
+          t.removeEventListener("pointerup", onUp);
+          t.removeEventListener("pointercancel", onUp);
+          t.removeEventListener("click", onClickCapture, true);
+        };
+      }
       gsap.from(".pcard", { y: 120, rotation: (i) => (i % 2 ? 6 : -6), opacity: 0, stagger: 0.1, duration: 1, ease: "expo.out", scrollTrigger: { trigger: root.current, start: "top 70%" } });
     }, root);
-    return () => ctx.revert();
+    return () => { cleanup(); ctx.revert(); };
   }, []);
 
   return (
